@@ -1,1058 +1,562 @@
+
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>CHECADOR - PAROTA 1</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CHECADOR EMPRESA</title>
 
   <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
 
   <style>
+    * { box-sizing: border-box; }
 
     body {
-      font-family: Arial, sans-serif;
-      background: #f2f2f2;
-      text-align: center;
       margin: 0;
-      padding: 20px 15px;
+      padding: 20px 12px;
+      background: #eef1f5;
+      color: #202733;
+      font-family: Arial, sans-serif;
     }
 
     .contenedor {
-      max-width: 420px;
+      max-width: 480px;
       margin: auto;
+      padding: 24px;
       background: white;
-      padding: 25px;
-      border-radius: 20px;
-      box-shadow: 0 4px 15px rgba(0,0,0,.12);
+      border-radius: 18px;
+      box-shadow: 0 5px 22px rgba(0,0,0,.10);
     }
 
     h1 {
-      margin-bottom: 5px;
+      margin: 0 0 5px;
+      text-align: center;
+      font-size: 27px;
     }
 
-    h3 {
-      margin-top: 0;
-      color: #555;
+    .subtitulo {
+      margin: 0 0 20px;
+      text-align: center;
+      color: #647080;
+    }
+
+    label {
+      display: block;
+      margin: 15px 0 7px;
+      font-weight: bold;
+    }
+
+    select, button {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 16px;
     }
 
     select {
-      width: 100%;
-      padding: 15px;
-      margin: 12px 0;
-      border-radius: 12px;
-      border: 1px solid #ccc;
-      font-size: 17px;
+      border: 1px solid #cbd2dc;
       background: white;
     }
 
     video {
+      display: block;
       width: 100%;
-      border-radius: 18px;
-      margin-top: 15px;
+      margin-top: 16px;
+      border-radius: 14px;
+      background: #111;
       transform: scaleX(-1);
-      background: #000;
     }
 
     button {
-      width: 100%;
-      padding: 18px;
-      margin: 10px 0;
-      border: none;
-      border-radius: 14px;
-      font-size: 20px;
-      font-weight: bold;
+      margin-top: 12px;
+      border: 0;
       color: white;
-    }
-
-    .registrar {
-      background: #555;
-    }
-
-    .entrada {
-      background: #16a637;
-    }
-
-    .salida {
-      background: #d92121;
-    }
-
-    .mensaje {
-      margin-top: 15px;
-      font-size: 18px;
       font-weight: bold;
-      min-height: 25px;
+      cursor: pointer;
     }
+
+    button:disabled {
+      opacity: .55;
+      cursor: wait;
+    }
+
+    .admin { background: #455468; }
+    .entrada { background: #168447; }
+    .salida { background: #c43b3b; }
+    .recargar { background: #315c91; }
 
     .estado {
-      font-size: 16px;
-      color: #555;
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f0f3f7;
+      color: #344054;
+      text-align: center;
+      line-height: 1.4;
+      min-height: 45px;
     }
 
-    .empleadoSeleccionado {
-      font-size: 18px;
-      font-weight: bold;
-      margin-top: 10px;
+    .nota {
+      margin-top: 15px;
+      color: #687386;
+      font-size: 12px;
+      line-height: 1.5;
     }
 
+    .separador {
+      height: 1px;
+      margin: 20px 0;
+      background: #e3e7ed;
+    }
   </style>
-
 </head>
 
-
 <body>
+  <main class="contenedor">
+    <h1>CHECADOR</h1>
+    <p class="subtitulo">Punto Ferretero FIDDA · Empresa</p>
 
-<div class="contenedor">
+    <label for="sucursal">Sucursal</label>
+    <select id="sucursal">
+      <option value="PAROTA 1">PAROTA 1</option>
+      <option value="PAROTA 3">PAROTA 3</option>
+    </select>
 
-  <h1>CHECADOR</h1>
+    <label for="empleado">Empleado</label>
+    <select id="empleado">
+      <option value="">Cargando empleados...</option>
+    </select>
 
-  <h3>PAROTA 1</h3>
+    <video id="video" autoplay muted playsinline></video>
 
-  <div class="estado" id="estado">
-    Cargando reconocimiento facial...
-  </div>
+    <div id="estado" class="estado">
+      Conectando con el servidor...
+    </div>
 
+    <button id="recargar" class="recargar" type="button">
+      ACTUALIZAR LISTA DE EMPLEADOS
+    </button>
 
-  <select id="empleado">
+    <div class="separador"></div>
 
-    <option value="">
-      Selecciona tu nombre
-    </option>
+    <button id="registrar" class="admin" type="button">
+      REGISTRAR / ACTUALIZAR MI ROSTRO
+    </button>
 
-    <option value="Rosa Eugenia García">
-      Rosa Eugenia García
-    </option>
+    <button id="entrada" class="entrada" type="button">
+      MARCAR ENTRADA
+    </button>
 
-    <option value="Francisco Gonzáles Guerrero">
-      Francisco Gonzáles Guerrero
-    </option>
+    <button id="salida" class="salida" type="button">
+      MARCAR SALIDA
+    </button>
 
-    <option value="Enrique Montoya Ramírez">
-      Enrique Montoya Ramírez
-    </option>
-
-    <option value="Armando Manzo Tene">
-      Armando Manzo Tene
-    </option>
-
-    <option value="Rafael González">
-      Rafael González
-    </option>
-
-  </select>
-
-
-  <div class="empleadoSeleccionado" id="empleadoSeleccionado"></div>
-
-
-  <video
-    id="video"
-    autoplay
-    muted
-    playsinline>
-  </video>
-
-
-  <button
-    class="registrar"
-    onclick="registrarCara()">
-
-    👤 REGISTRAR MI CARA
-
-  </button>
-
-
-  <button
-    class="entrada"
-    onclick="marcar('ENTRADA')">
-
-    🟢 ENTRADA
-
-  </button>
-
-
-  <button
-    class="salida"
-    onclick="marcar('SALIDA')">
-
-    🔴 SALIDA
-
-  </button>
-
-
-  <div
-    class="mensaje"
-    id="mensaje">
-  </div>
-
-</div>
-
-
+    <p class="nota">
+      El rostro se procesa para generar un descriptor facial que se
+      almacena en el sistema central. Para registrar o actualizar un
+      rostro se requiere autorización administrativa. Antes de usar
+      el checador, el empleado debe conocer y aceptar el aviso de
+      privacidad correspondiente.
+    </p>
+  </main>
 
 <script>
-
-
-/* =========================================================
-   CONFIGURACIÓN
-========================================================= */
-
+"use strict";
 
 const URL_APPS_SCRIPT =
-"https://script.google.com/macros/s/AKfycbwHwlML5bF7mxs9lq3bJsmomtc2dJPFZYcB3LeneEE8DvQ4jH_RbudHYhYE0IB6ZX8W/exec";
+  "https://script.google.com/macros/s/AKfycbynu6cZIEWvMMxbUe7ICLw8JmLwfsAYj-u5rdHMP0Fyf_r5yZPPZWKgfM6P3zwkAF5/exec";
 
+const URL_MODELOS =
+  "https://justadudewhohacks.github.io/face-api.js/models";
 
-const SUCURSAL =
-"PAROTA 1";
+const video = document.getElementById("video");
+const estado = document.getElementById("estado");
+const empleadoSelect = document.getElementById("empleado");
+const sucursalSelect = document.getElementById("sucursal");
 
-
-const DISTANCIA_MAXIMA =
-0.55;
-
-
-
-/* =========================================================
-   EMPLEADOS
-========================================================= */
-
-
-const EMPLEADOS = [
-
-  "Rosa Eugenia García",
-
-  "Francisco Gonzáles Guerrero",
-
-  "Enrique Montoya Ramírez",
-
-  "Armando Manzo Tene",
-
-  "Rafael González"
-
+const botones = [
+  document.getElementById("recargar"),
+  document.getElementById("registrar"),
+  document.getElementById("entrada"),
+  document.getElementById("salida")
 ];
 
+let empleados = [];
+let modelosListos = false;
+let camaraLista = false;
+let procesando = false;
 
-
-/* =========================================================
-   VARIABLES
-========================================================= */
-
-
-let video =
-document.getElementById("video");
-
-
-let estado =
-document.getElementById("estado");
-
-
-let mensaje =
-document.getElementById("mensaje");
-
-
-let empleadoSelect =
-document.getElementById("empleado");
-
-
-let empleadoSeleccionado =
-document.getElementById("empleadoSeleccionado");
-
-
-let modeloListo =
-false;
-
-
-let procesando =
-false;
-
-
-
-/* =========================================================
-   INICIAR
-========================================================= */
-
-
-async function iniciar() {
-
-  try {
-
-    estado.innerText =
-      "Cargando reconocimiento facial...";
-
-
-    await Promise.all([
-
-      faceapi.nets.tinyFaceDetector.loadFromUri(
-        "https://justadudewhohacks.github.io/face-api.js/models"
-      ),
-
-      faceapi.nets.faceLandmark68Net.loadFromUri(
-        "https://justadudewhohacks.github.io/face-api.js/models"
-      ),
-
-      faceapi.nets.faceRecognitionNet.loadFromUri(
-        "https://justadudewhohacks.github.io/face-api.js/models"
-      )
-
-    ]);
-
-
-    modeloListo =
-      true;
-
-
-    await iniciarCamara();
-
-
-    actualizarEstadoCaras();
-
-
-  } catch (error) {
-
-    console.error(error);
-
-    estado.innerText =
-      "❌ Error al cargar reconocimiento facial";
-
-    mensaje.innerText =
-      "Revisa tu conexión a internet.";
-
-  }
-
+function mostrarMensaje(texto) {
+  estado.textContent = texto;
 }
 
-
-
-/* =========================================================
-   CÁMARA
-========================================================= */
-
-
-async function iniciarCamara() {
-
-  const stream =
-    await navigator.mediaDevices.getUserMedia({
-
-      video: {
-
-        facingMode: "user",
-
-        width: {
-          ideal: 640
-        },
-
-        height: {
-          ideal: 480
-        }
-
-      },
-
-      audio: false
-
-    });
-
-
-  video.srcObject =
-    stream;
-
-
-  estado.innerText =
-    "Reconocimiento facial listo ✅";
-
+function bloquearBotones(bloquear) {
+  botones.forEach(boton => {
+    boton.disabled = bloquear;
+  });
 }
 
+/************************************************************
+ CONSULTAR EMPLEADOS
+************************************************************/
 
+function consultarEmpleados() {
+  return new Promise((resolve, reject) => {
+    const callback = "respuestaEmpleados_" +
+      Date.now() + "_" +
+      Math.floor(Math.random() * 100000);
 
-/* =========================================================
-   CAMBIO DE EMPLEADO
-========================================================= */
+    const script = document.createElement("script");
 
+    const temporizador = setTimeout(() => {
+      limpiar();
+      reject(new Error("Tiempo agotado al consultar empleados."));
+    }, 15000);
 
-empleadoSelect.addEventListener(
-  "change",
-  function() {
+    function limpiar() {
+      clearTimeout(temporizador);
+      delete window[callback];
 
-    const nombre =
-      empleadoSelect.value;
+      if (script.parentNode) {
+        script.parentNode.removeChild(script);
+      }
+    }
 
+    window[callback] = function(respuesta) {
+      limpiar();
 
-    empleadoSeleccionado.innerText =
-      nombre
-        ? "Empleado seleccionado: " + nombre
-        : "";
-
-
-    if (nombre) {
-
-      const guardado =
-        obtenerCara(nombre);
-
-
-      if (guardado) {
-
-        mensaje.innerText =
-          "✅ Rostro ya registrado.";
-
-      } else {
-
-        mensaje.innerText =
-          "⚠️ Rostro todavía no registrado.";
-
+      if (!respuesta || respuesta.estado !== "OK") {
+        reject(new Error(
+          respuesta && respuesta.mensaje
+            ? respuesta.mensaje
+            : "No se pudo consultar la lista."
+        ));
+        return;
       }
 
-    } else {
+      resolve(respuesta.empleados || []);
+    };
 
-      mensaje.innerText =
-        "";
+    script.onerror = function() {
+      limpiar();
+      reject(new Error("No fue posible conectar con Apps Script."));
+    };
 
-    }
+    script.src =
+      URL_APPS_SCRIPT +
+      "?accion=empleados&callback=" +
+      encodeURIComponent(callback);
 
-  }
-);
-
-
-
-/* =========================================================
-   CLAVE PARA LOCALSTORAGE
-========================================================= */
-
-
-function claveCara(nombre) {
-
-  return "cara_" +
-    nombre
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, "_");
-
+    document.head.appendChild(script);
+  });
 }
 
-
-
-/* =========================================================
-   GUARDAR CARA
-========================================================= */
-
-
-function guardarCara(nombre, descriptor) {
-
-  localStorage.setItem(
-
-    claveCara(nombre),
-
-    JSON.stringify(
-      Array.from(descriptor)
-    )
-
-  );
-
-}
-
-
-
-/* =========================================================
-   OBTENER CARA
-========================================================= */
-
-
-function obtenerCara(nombre) {
-
-  const guardada =
-    localStorage.getItem(
-      claveCara(nombre)
-    );
-
-
-  if (!guardada) {
-
-    return null;
-
-  }
-
-
+async function cargarEmpleados() {
   try {
+    mostrarMensaje("Consultando empleados activos...");
 
-    return new Float32Array(
-      JSON.parse(guardada)
+    const lista = await consultarEmpleados();
+    empleados = lista;
+
+    empleadoSelect.innerHTML = "";
+
+    const opcionInicial = document.createElement("option");
+    opcionInicial.value = "";
+    opcionInicial.textContent = "Selecciona tu nombre";
+    empleadoSelect.appendChild(opcionInicial);
+
+    empleados.forEach(persona => {
+      const opcion = document.createElement("option");
+      opcion.value = persona.id;
+      opcion.textContent = persona.nombre;
+      empleadoSelect.appendChild(opcion);
+    });
+
+    mostrarMensaje(
+      empleados.length
+        ? "Lista actualizada: " + empleados.length + " empleado(s) activo(s)."
+        : "No hay empleados activos registrados."
     );
 
   } catch (error) {
-
     console.error(error);
-
-    return null;
-
+    mostrarMensaje("Error al cargar empleados: " + error.message);
   }
-
 }
 
+/************************************************************
+ MODELOS FACIALES
+************************************************************/
 
+async function cargarModelos() {
+  mostrarMensaje("Cargando modelos de reconocimiento facial...");
 
-/* =========================================================
-   ACTUALIZAR ESTADO
-========================================================= */
+  await Promise.all([
+    faceapi.nets.tinyFaceDetector.loadFromUri(URL_MODELOS),
+    faceapi.nets.faceLandmark68Net.loadFromUri(URL_MODELOS),
+    faceapi.nets.faceRecognitionNet.loadFromUri(URL_MODELOS)
+  ]);
 
-
-function actualizarEstadoCaras() {
-
-  let registrados = 0;
-
-
-  for (const nombre of EMPLEADOS) {
-
-    if (obtenerCara(nombre)) {
-
-      registrados++;
-
-    }
-
-  }
-
-
-  if (registrados === 0) {
-
-    estado.innerText =
-      "⚠️ No hay empleados registrados";
-
-    return;
-
-  }
-
-
-  estado.innerText =
-    "Rostros registrados: " +
-    registrados +
-    " de " +
-    EMPLEADOS.length +
-    " ✅";
-
+  modelosListos = true;
 }
 
+/************************************************************
+ CÁMARA
+************************************************************/
 
-
-/* =========================================================
-   DETECTAR ROSTRO
-========================================================= */
-
-
-async function detectarRostro() {
-
-  if (!modeloListo) {
-
-    return null;
-
-  }
-
-
-  const deteccion =
-
-    await faceapi
-
-      .detectSingleFace(
-
-        video,
-
-        new faceapi.TinyFaceDetectorOptions({
-
-          inputSize: 320,
-
-          scoreThreshold: 0.5
-
-        })
-
-      )
-
-      .withFaceLandmarks()
-
-      .withFaceDescriptor();
-
-
-  return deteccion;
-
-}
-
-
-
-/* =========================================================
-   REGISTRAR CARA
-========================================================= */
-
-
-async function registrarCara() {
-
-  if (procesando) return;
-
-
-  const nombre =
-    empleadoSelect.value;
-
-
-  if (!nombre) {
-
-    mensaje.innerText =
-      "⚠️ Primero selecciona tu nombre.";
-
-    return;
-
-  }
-
-
-  procesando =
-    true;
-
-
-  mensaje.innerText =
-    "📷 Mira directamente a la cámara...";
-
-
-  const descriptores = [];
-
-
-  for (let i = 0; i < 5; i++) {
-
-    await esperar(700);
-
-
-    const deteccion =
-      await detectarRostro();
-
-
-    if (!deteccion) {
-
-      mensaje.innerText =
-        "❌ No pude detectar tu rostro.";
-
-      procesando =
-        false;
-
-      return;
-
-    }
-
-
-    descriptores.push(
-      deteccion.descriptor
+async function iniciarCamara() {
+  if (!navigator.mediaDevices ||
+      !navigator.mediaDevices.getUserMedia) {
+    throw new Error(
+      "El navegador no permite acceder a la cámara. Usa HTTPS."
     );
-
-
-    mensaje.innerText =
-      "📷 Registrando rostro " +
-      (i + 1) +
-      " de 5...";
-
   }
 
-
-  const promedio =
-    promedioDescriptores(
-      descriptores
-    );
-
-
-  guardarCara(
-    nombre,
-    promedio
-  );
-
-
-  mensaje.innerText =
-    "✅ " +
-    nombre +
-    " registrado correctamente";
-
-
-  actualizarEstadoCaras();
-
-
-  procesando =
-    false;
-
-}
-
-
-
-/* =========================================================
-   MARCAR ENTRADA / SALIDA
-========================================================= */
-
-
-async function marcar(movimiento) {
-
-  if (procesando) return;
-
-
-  if (!modeloListo) {
-
-    mensaje.innerText =
-      "⏳ Espera a que cargue el reconocimiento.";
-
-    return;
-
-  }
-
-
-  const cantidadRegistrados =
-    contarCarasRegistradas();
-
-
-  if (cantidadRegistrados === 0) {
-
-    mensaje.innerText =
-      "⚠️ Primero registra los rostros.";
-
-    return;
-
-  }
-
-
-  procesando =
-    true;
-
-
-  mensaje.innerText =
-    "🔎 Verificando rostro...";
-
-
-  const deteccion =
-    await detectarRostro();
-
-
-  if (!deteccion) {
-
-    mensaje.innerText =
-      "❌ No se detectó ningún rostro.";
-
-    procesando =
-      false;
-
-    return;
-
-  }
-
-
-  const resultado =
-    identificarPersona(
-      deteccion.descriptor
-    );
-
-
-  if (!resultado) {
-
-    mensaje.innerText =
-      "❌ Persona no registrada.";
-
-    procesando =
-      false;
-
-    return;
-
-  }
-
-
-  const nombre =
-    resultado.nombre;
-
-
-  mensaje.innerText =
-    "✅ " +
-    nombre +
-    " identificado";
-
-
-  enviarRegistro(
-    nombre,
-    movimiento
-  );
-
-}
-
-
-
-/* =========================================================
-   IDENTIFICAR PERSONA
-========================================================= */
-
-
-function identificarPersona(
-  descriptorActual
-) {
-
-  let mejorNombre =
-    null;
-
-
-  let menorDistancia =
-    Infinity;
-
-
-  for (const nombre of EMPLEADOS) {
-
-    const descriptor =
-      obtenerCara(nombre);
-
-
-    if (!descriptor) {
-
-      continue;
-
-    }
-
-
-    const distancia =
-      faceapi.euclideanDistance(
-
-        descriptor,
-
-        descriptorActual
-
-      );
-
-
-    console.log(
-      nombre +
-      " distancia facial:",
-      distancia
-    );
-
-
-    if (
-      distancia <
-      menorDistancia
-    ) {
-
-      menorDistancia =
-        distancia;
-
-      mejorNombre =
-        nombre;
-
-    }
-
-  }
-
-
-  if (
-    mejorNombre &&
-    menorDistancia <= DISTANCIA_MAXIMA
-  ) {
-
-    return {
-
-      nombre:
-        mejorNombre,
-
-      distancia:
-        menorDistancia
-
-    };
-
-  }
-
-
-  return null;
-
-}
-
-
-
-/* =========================================================
-   CONTAR CARAS
-========================================================= */
-
-
-function contarCarasRegistradas() {
-
-  let total =
-    0;
-
-
-  for (const nombre of EMPLEADOS) {
-
-    if (obtenerCara(nombre)) {
-
-      total++;
-
-    }
-
-  }
-
-
-  return total;
-
-}
-
-
-
-/* =========================================================
-   ENVIAR A GOOGLE SHEETS
-========================================================= */
-
-
-function enviarRegistro(
-  nombre,
-  movimiento
-) {
-
-  const datos =
-    new URLSearchParams();
-
-
-  datos.append(
-    "empleado",
-    nombre
-  );
-
-
-  datos.append(
-    "sucursal",
-    SUCURSAL
-  );
-
-
-  datos.append(
-    "movimiento",
-    movimiento
-  );
-
-
-  fetch(
-    URL_APPS_SCRIPT,
-    {
-
-      method: "POST",
-
-      mode: "no-cors",
-
-      headers: {
-
-        "Content-Type":
-          "application/x-www-form-urlencoded"
-
-      },
-
-      body:
-        datos.toString()
-
-    }
-
-  )
-
-  .then(() => {
-
-    mensaje.innerText =
-      "✅ " +
-      nombre +
-      " — " +
-      movimiento;
-
-
-    procesando =
-      false;
-
-  })
-
-
-  .catch((error) => {
-
-    console.error(error);
-
-
-    mensaje.innerText =
-      "⚠️ Rostro identificado, pero hubo un problema al guardar.";
-
-
-    procesando =
-      false;
-
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: {
+      facingMode: "user",
+      width: { ideal: 640 },
+      height: { ideal: 480 }
+    },
+    audio: false
   });
 
+  video.srcObject = stream;
+
+  await new Promise(resolve => {
+    video.onloadedmetadata = resolve;
+  });
+
+  await video.play();
+  camaraLista = true;
 }
 
+/************************************************************
+ DETECTAR ROSTRO
+************************************************************/
 
-
-/* =========================================================
-   PROMEDIAR DESCRIPTORES
-========================================================= */
-
-
-function promedioDescriptores(
-  lista
-) {
-
-  const longitud =
-    lista[0].length;
-
-
-  const resultado =
-    new Float32Array(
-      longitud
-    );
-
-
-  for (
-    let i = 0;
-    i < longitud;
-    i++
-  ) {
-
-    let suma =
-      0;
-
-
-    for (
-      const descriptor of lista
-    ) {
-
-      suma +=
-        descriptor[i];
-
-    }
-
-
-    resultado[i] =
-      suma /
-      lista.length;
-
+async function detectarRostro() {
+  if (!modelosListos || !camaraLista) {
+    throw new Error("La cámara o los modelos aún no están listos.");
   }
 
+  const deteccion = await faceapi
+    .detectSingleFace(
+      video,
+      new faceapi.TinyFaceDetectorOptions({
+        inputSize: 320,
+        scoreThreshold: 0.5
+      })
+    )
+    .withFaceLandmarks()
+    .withFaceDescriptor();
+
+  if (!deteccion) {
+    throw new Error(
+      "No detecté un rostro. Mira directamente a la cámara."
+    );
+  }
+
+  return Array.from(deteccion.descriptor);
+}
+
+/************************************************************
+ PROMEDIAR CINCO CAPTURAS
+************************************************************/
+
+function promedioDescriptores(lista) {
+  if (!lista.length) {
+    throw new Error("No se obtuvieron capturas faciales.");
+  }
+
+  const resultado = new Array(128).fill(0);
+
+  lista.forEach(descriptor => {
+    for (let i = 0; i < 128; i++) {
+      resultado[i] += descriptor[i] / lista.length;
+    }
+  });
 
   return resultado;
-
 }
 
+async function capturarPromedio() {
+  const lista = [];
 
+  for (let i = 0; i < 5; i++) {
+    mostrarMensaje("Capturando rostro " + (i + 1) + " de 5...");
+    await new Promise(resolve => setTimeout(resolve, 700));
+    lista.push(await detectarRostro());
+  }
 
-/* =========================================================
-   ESPERAR
-========================================================= */
+  return promedioDescriptores(lista);
+}
 
+/************************************************************
+ ENVIAR AL SERVIDOR
+************************************************************/
 
-function esperar(ms) {
+async function enviarAlServidor(datos) {
+  const cuerpo = new URLSearchParams();
 
-  return new Promise(
+  Object.entries(datos).forEach(([clave, valor]) => {
+    cuerpo.append(
+      clave,
+      typeof valor === "string" ? valor : JSON.stringify(valor)
+    );
+  });
 
-    resolve =>
-      setTimeout(
-        resolve,
-        ms
-      )
+  await fetch(URL_APPS_SCRIPT, {
+    method: "POST",
+    mode: "no-cors",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body: cuerpo.toString()
+  });
+}
 
+/************************************************************
+ REGISTRAR ROSTRO
+************************************************************/
+
+async function registrarRostro() {
+  const id = empleadoSelect.value;
+
+  if (!id) {
+    mostrarMensaje("Primero selecciona tu nombre.");
+    return;
+  }
+
+  const claveAdmin = prompt(
+    "Introduce la clave administrativa para autorizar el registro facial:"
   );
 
+  if (!claveAdmin) {
+    mostrarMensaje("Registro cancelado.");
+    return;
+  }
+
+  procesando = true;
+  bloquearBotones(true);
+
+  try {
+    const descriptor = await capturarPromedio();
+
+    mostrarMensaje("Enviando registro facial al servidor...");
+
+    await enviarAlServidor({
+      accion: "GUARDAR_ROSTRO",
+      idEmpleado: id,
+      descriptor: descriptor,
+      claveAdmin: claveAdmin
+    });
+
+    mostrarMensaje(
+      "Solicitud enviada. Verifica la hoja ROSTROS para confirmar que se guardó."
+    );
+
+  } catch (error) {
+    console.error(error);
+    mostrarMensaje("No se completó la operación: " + error.message);
+  } finally {
+    procesando = false;
+    bloquearBotones(false);
+  }
 }
 
+/************************************************************
+ MARCAR ENTRADA O SALIDA
+************************************************************/
 
+async function marcarAsistencia(movimiento) {
+  if (!empleadoSelect.value) {
+    mostrarMensaje("Selecciona tu nombre antes de marcar.");
+    return;
+  }
 
-/* =========================================================
-   INICIAR SISTEMA
-========================================================= */
+  procesando = true;
+  bloquearBotones(true);
 
+  try {
+    const descriptor = await detectarRostro();
 
-iniciar();
+    mostrarMensaje(
+      "Enviando rostro al servidor para validar identidad..."
+    );
 
+    await enviarAlServidor({
+      accion: "MARCAR",
+      descriptor: descriptor,
+      movimiento: movimiento,
+      sucursal: sucursalSelect.value
+    });
 
+    mostrarMensaje(
+      "Solicitud enviada. Revisa la hoja REGISTROS para confirmar que la marcación fue aceptada."
+    );
+
+  } catch (error) {
+    console.error(error);
+    mostrarMensaje("No se completó la operación: " + error.message);
+  } finally {
+    procesando = false;
+    bloquearBotones(false);
+  }
+}
+
+/************************************************************
+ EVENTOS
+************************************************************/
+
+document.getElementById("recargar").addEventListener(
+  "click",
+  cargarEmpleados
+);
+
+document.getElementById("registrar").addEventListener(
+  "click",
+  registrarRostro
+);
+
+document.getElementById("entrada").addEventListener(
+  "click",
+  () => marcarAsistencia("ENTRADA")
+);
+
+document.getElementById("salida").addEventListener(
+  "click",
+  () => marcarAsistencia("SALIDA")
+);
+
+/************************************************************
+ INICIAR
+************************************************************/
+
+async function iniciarSistema() {
+  bloquearBotones(true);
+
+  try {
+    await cargarEmpleados();
+    await cargarModelos();
+    await iniciarCamara();
+
+    mostrarMensaje(
+      "Sistema listo. Empleados: " +
+      empleados.length +
+      ". Cámara activa."
+    );
+
+  } catch (error) {
+    console.error(error);
+    mostrarMensaje("No se pudo iniciar: " + error.message);
+  } finally {
+    bloquearBotones(false);
+  }
+}
+
+iniciarSistema();
 </script>
-
 </body>
-
 </html>
