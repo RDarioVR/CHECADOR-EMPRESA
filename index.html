@@ -165,7 +165,7 @@
 "use strict";
 
 const URL_APPS_SCRIPT =
-  "https://script.google.com/macros/s/AKfycbynu6cZIEWvMMxbUe7ICLw8JmLwfsAYj-u5rdHMP0Fyf_r5yZPPZWKgfM6P3zwkAF5/exec";
+  "https://script.google.com/macros/s/AKfycbynu6cZIEWvMMxbUe7ICLw8LJmLwfsAYj-u5rdHMP0Fyf_r5yZPPZWKgfM6P3zwkAF5/exec";
 
 const URL_MODELOS =
   "https://justadudewhohacks.github.io/face-api.js/models";
@@ -281,7 +281,13 @@ async function cargarEmpleados() {
 
   } catch (error) {
     console.error(error);
+    empleadoSelect.innerHTML = "";
+    const opcion = document.createElement("option");
+    opcion.value = "";
+    opcion.textContent = "No se pudo cargar la lista";
+    empleadoSelect.appendChild(opcion);
     mostrarMensaje("Error al cargar empleados: " + error.message);
+    throw error;
   }
 }
 
