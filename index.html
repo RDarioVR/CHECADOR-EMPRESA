@@ -5,12 +5,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CHECADOR EMPRESA</title>
-
   <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
 
   <style>
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       padding: 20px 12px;
@@ -18,7 +16,6 @@
       color: #202733;
       font-family: Arial, sans-serif;
     }
-
     .contenedor {
       max-width: 480px;
       margin: auto;
@@ -27,25 +24,9 @@
       border-radius: 18px;
       box-shadow: 0 5px 22px rgba(0,0,0,.10);
     }
-
-    h1 {
-      margin: 0 0 5px;
-      text-align: center;
-      font-size: 27px;
-    }
-
-    .subtitulo {
-      margin: 0 0 20px;
-      text-align: center;
-      color: #647080;
-    }
-
-    label {
-      display: block;
-      margin: 15px 0 7px;
-      font-weight: bold;
-    }
-
+    h1 { margin: 0 0 5px; text-align: center; font-size: 27px; }
+    .subtitulo { margin: 0 0 20px; text-align: center; color: #647080; }
+    label { display: block; margin: 15px 0 7px; font-weight: bold; }
     select, button {
       width: 100%;
       min-height: 48px;
@@ -53,12 +34,7 @@
       border-radius: 10px;
       font-size: 16px;
     }
-
-    select {
-      border: 1px solid #cbd2dc;
-      background: white;
-    }
-
+    select { border: 1px solid #cbd2dc; background: white; }
     video {
       display: block;
       width: 100%;
@@ -67,7 +43,6 @@
       background: #111;
       transform: scaleX(-1);
     }
-
     button {
       margin-top: 12px;
       border: 0;
@@ -75,17 +50,11 @@
       font-weight: bold;
       cursor: pointer;
     }
-
-    button:disabled {
-      opacity: .55;
-      cursor: wait;
-    }
-
+    button:disabled { opacity: .55; cursor: wait; }
     .admin { background: #455468; }
     .entrada { background: #168447; }
     .salida { background: #c43b3b; }
     .recargar { background: #315c91; }
-
     .estado {
       margin-top: 15px;
       padding: 12px;
@@ -95,15 +64,14 @@
       text-align: center;
       line-height: 1.4;
       min-height: 45px;
+      overflow-wrap: anywhere;
     }
-
     .nota {
       margin-top: 15px;
       color: #687386;
       font-size: 12px;
       line-height: 1.5;
     }
-
     .separador {
       height: 1px;
       margin: 20px 0;
@@ -130,9 +98,7 @@
 
     <video id="video" autoplay muted playsinline></video>
 
-    <div id="estado" class="estado">
-      Conectando con el servidor...
-    </div>
+    <div id="estado" class="estado">Conectando con el servidor...</div>
 
     <button id="recargar" class="recargar" type="button">
       ACTUALIZAR LISTA DE EMPLEADOS
@@ -164,6 +130,7 @@
 <script>
 "use strict";
 
+/* DIRECCIÓN DEL SERVIDOR */
 const URL_APPS_SCRIPT =
   "https://script.google.com/macros/s/AKfycbynu6cZIEWvMMxbUe7ICLw8LJmLwfsAYj-u5rdHMP0Fyf_r5yZPPZWKgfM6P3zwkAF5/exec";
 
@@ -192,21 +159,14 @@ function mostrarMensaje(texto) {
 }
 
 function bloquearBotones(bloquear) {
-  botones.forEach(boton => {
-    boton.disabled = bloquear;
-  });
+  botones.forEach(boton => boton.disabled = bloquear);
 }
 
-/************************************************************
- CONSULTAR EMPLEADOS
-************************************************************/
-
+/* CONSULTAR EMPLEADOS */
 function consultarEmpleados() {
   return new Promise((resolve, reject) => {
-    const callback = "respuestaEmpleados_" +
-      Date.now() + "_" +
+    const callback = "respuestaEmpleados_" + Date.now() + "_" +
       Math.floor(Math.random() * 100000);
-
     const script = document.createElement("script");
 
     const temporizador = setTimeout(() => {
@@ -217,15 +177,11 @@ function consultarEmpleados() {
     function limpiar() {
       clearTimeout(temporizador);
       delete window[callback];
-
-      if (script.parentNode) {
-        script.parentNode.removeChild(script);
-      }
+      if (script.parentNode) script.parentNode.removeChild(script);
     }
 
     window[callback] = function(respuesta) {
       limpiar();
-
       if (!respuesta || respuesta.estado !== "OK") {
         reject(new Error(
           respuesta && respuesta.mensaje
@@ -234,7 +190,6 @@ function consultarEmpleados() {
         ));
         return;
       }
-
       resolve(respuesta.empleados || []);
     };
 
@@ -243,10 +198,8 @@ function consultarEmpleados() {
       reject(new Error("No fue posible conectar con Apps Script."));
     };
 
-    script.src =
-      URL_APPS_SCRIPT +
-      "?accion=empleados&callback=" +
-      encodeURIComponent(callback);
+    script.src = URL_APPS_SCRIPT +
+      "?accion=empleados&callback=" + encodeURIComponent(callback);
 
     document.head.appendChild(script);
   });
@@ -255,16 +208,15 @@ function consultarEmpleados() {
 async function cargarEmpleados() {
   try {
     mostrarMensaje("Consultando empleados activos...");
-
     const lista = await consultarEmpleados();
     empleados = lista;
 
     empleadoSelect.innerHTML = "";
 
-    const opcionInicial = document.createElement("option");
-    opcionInicial.value = "";
-    opcionInicial.textContent = "Selecciona tu nombre";
-    empleadoSelect.appendChild(opcionInicial);
+    const inicial = document.createElement("option");
+    inicial.value = "";
+    inicial.textContent = "Selecciona tu nombre";
+    empleadoSelect.appendChild(inicial);
 
     empleados.forEach(persona => {
       const opcion = document.createElement("option");
@@ -278,7 +230,6 @@ async function cargarEmpleados() {
         ? "Lista actualizada: " + empleados.length + " empleado(s) activo(s)."
         : "No hay empleados activos registrados."
     );
-
   } catch (error) {
     console.error(error);
     empleadoSelect.innerHTML = "";
@@ -291,32 +242,21 @@ async function cargarEmpleados() {
   }
 }
 
-/************************************************************
- MODELOS FACIALES
-************************************************************/
-
+/* CARGAR MODELOS FACIALES */
 async function cargarModelos() {
   mostrarMensaje("Cargando modelos de reconocimiento facial...");
-
   await Promise.all([
     faceapi.nets.tinyFaceDetector.loadFromUri(URL_MODELOS),
     faceapi.nets.faceLandmark68Net.loadFromUri(URL_MODELOS),
     faceapi.nets.faceRecognitionNet.loadFromUri(URL_MODELOS)
   ]);
-
   modelosListos = true;
 }
 
-/************************************************************
- CÁMARA
-************************************************************/
-
+/* INICIAR CÁMARA */
 async function iniciarCamara() {
-  if (!navigator.mediaDevices ||
-      !navigator.mediaDevices.getUserMedia) {
-    throw new Error(
-      "El navegador no permite acceder a la cámara. Usa HTTPS."
-    );
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    throw new Error("El navegador no permite acceder a la cámara. Usa HTTPS.");
   }
 
   const stream = await navigator.mediaDevices.getUserMedia({
@@ -338,10 +278,7 @@ async function iniciarCamara() {
   camaraLista = true;
 }
 
-/************************************************************
- DETECTAR ROSTRO
-************************************************************/
-
+/* DETECTAR ROSTRO */
 async function detectarRostro() {
   if (!modelosListos || !camaraLista) {
     throw new Error("La cámara o los modelos aún no están listos.");
@@ -359,18 +296,13 @@ async function detectarRostro() {
     .withFaceDescriptor();
 
   if (!deteccion) {
-    throw new Error(
-      "No detecté un rostro. Mira directamente a la cámara."
-    );
+    throw new Error("No detecté un rostro. Mira directamente a la cámara.");
   }
 
   return Array.from(deteccion.descriptor);
 }
 
-/************************************************************
- PROMEDIAR CINCO CAPTURAS
-************************************************************/
-
+/* PROMEDIAR CINCO CAPTURAS */
 function promedioDescriptores(lista) {
   if (!lista.length) {
     throw new Error("No se obtuvieron capturas faciales.");
@@ -399,11 +331,79 @@ async function capturarPromedio() {
   return promedioDescriptores(lista);
 }
 
-/************************************************************
- ENVIAR AL SERVIDOR
-************************************************************/
+/*
+ ENVÍO Y CONFIRMACIÓN
+ El servidor debe tener habilitada la acción GET "resultado"
+ y guardar el resultado del POST usando el mismo token.
+*/
+function crearTokenOperacion() {
+  return "op_" + Date.now() + "_" +
+    Math.random().toString(36).slice(2, 12);
+}
+
+function consultarResultado(token) {
+  return new Promise((resolve, reject) => {
+    const callback = "respuestaOperacion_" + Date.now() + "_" +
+      Math.floor(Math.random() * 100000);
+    const script = document.createElement("script");
+
+    const temporizador = setTimeout(() => {
+      limpiar();
+      reject(new Error("No se pudo consultar la confirmación."));
+    }, 10000);
+
+    function limpiar() {
+      clearTimeout(temporizador);
+      delete window[callback];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[callback] = function(respuesta) {
+      limpiar();
+      resolve(respuesta);
+    };
+
+    script.onerror = function() {
+      limpiar();
+      reject(new Error("Falló la consulta de confirmación al servidor."));
+    };
+
+    script.src = URL_APPS_SCRIPT +
+      "?accion=resultado&token=" + encodeURIComponent(token) +
+      "&callback=" + encodeURIComponent(callback);
+
+    document.head.appendChild(script);
+  });
+}
+
+async function esperarConfirmacion(token) {
+  const limite = Date.now() + 15000;
+
+  while (Date.now() < limite) {
+    const respuesta = await consultarResultado(token);
+
+    if (respuesta && respuesta.estado === "OK") {
+      const detalle = respuesta.resultado || respuesta;
+      if (detalle.estado === "ERROR") {
+        throw new Error(detalle.mensaje || "El servidor rechazó la operación.");
+      }
+      return detalle;
+    }
+
+    if (respuesta && respuesta.estado === "ERROR") {
+      throw new Error(respuesta.mensaje || "El servidor reportó un error.");
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 1200));
+  }
+
+  throw new Error(
+    "No llegó confirmación. No repitas la operación todavía; revisa primero la hoja correspondiente."
+  );
+}
 
 async function enviarAlServidor(datos) {
+  const token = crearTokenOperacion();
   const cuerpo = new URLSearchParams();
 
   Object.entries(datos).forEach(([clave, valor]) => {
@@ -413,6 +413,8 @@ async function enviarAlServidor(datos) {
     );
   });
 
+  cuerpo.append("token", token);
+
   await fetch(URL_APPS_SCRIPT, {
     method: "POST",
     mode: "no-cors",
@@ -421,12 +423,11 @@ async function enviarAlServidor(datos) {
     },
     body: cuerpo.toString()
   });
+
+  return await esperarConfirmacion(token);
 }
 
-/************************************************************
- REGISTRAR ROSTRO
-************************************************************/
-
+/* REGISTRAR ROSTRO */
 async function registrarRostro() {
   const id = empleadoSelect.value;
 
@@ -449,10 +450,9 @@ async function registrarRostro() {
 
   try {
     const descriptor = await capturarPromedio();
+    mostrarMensaje("Enviando registro facial y esperando confirmación...");
 
-    mostrarMensaje("Enviando registro facial al servidor...");
-
-    await enviarAlServidor({
+    const resultado = await enviarAlServidor({
       accion: "GUARDAR_ROSTRO",
       idEmpleado: id,
       descriptor: descriptor,
@@ -460,22 +460,19 @@ async function registrarRostro() {
     });
 
     mostrarMensaje(
-      "Solicitud enviada. Verifica la hoja ROSTROS para confirmar que se guardó."
+      "CONFIRMADO POR EL SERVIDOR: " +
+      (resultado.mensaje || "Registro facial guardado.")
     );
-
   } catch (error) {
     console.error(error);
-    mostrarMensaje("No se completó la operación: " + error.message);
+    mostrarMensaje("No se pudo confirmar el registro: " + error.message);
   } finally {
     procesando = false;
     bloquearBotones(false);
   }
 }
 
-/************************************************************
- MARCAR ENTRADA O SALIDA
-************************************************************/
-
+/* MARCAR ENTRADA O SALIDA */
 async function marcarAsistencia(movimiento) {
   if (!empleadoSelect.value) {
     mostrarMensaje("Selecciona tu nombre antes de marcar.");
@@ -487,12 +484,9 @@ async function marcarAsistencia(movimiento) {
 
   try {
     const descriptor = await detectarRostro();
+    mostrarMensaje("Validando identidad y esperando confirmación...");
 
-    mostrarMensaje(
-      "Enviando rostro al servidor para validar identidad..."
-    );
-
-    await enviarAlServidor({
+    const resultado = await enviarAlServidor({
       accion: "MARCAR",
       descriptor: descriptor,
       movimiento: movimiento,
@@ -500,46 +494,31 @@ async function marcarAsistencia(movimiento) {
     });
 
     mostrarMensaje(
-      "Solicitud enviada. Revisa la hoja REGISTROS para confirmar que la marcación fue aceptada."
+      "MARCACIÓN CONFIRMADA: " +
+      (resultado.mensaje || movimiento + " registrada.")
     );
-
   } catch (error) {
     console.error(error);
-    mostrarMensaje("No se completó la operación: " + error.message);
+    mostrarMensaje("No se pudo confirmar la marcación: " + error.message);
   } finally {
     procesando = false;
     bloquearBotones(false);
   }
 }
 
-/************************************************************
- EVENTOS
-************************************************************/
-
-document.getElementById("recargar").addEventListener(
-  "click",
-  cargarEmpleados
-);
-
-document.getElementById("registrar").addEventListener(
-  "click",
-  registrarRostro
-);
-
+/* EVENTOS */
+document.getElementById("recargar").addEventListener("click", cargarEmpleados);
+document.getElementById("registrar").addEventListener("click", registrarRostro);
 document.getElementById("entrada").addEventListener(
   "click",
   () => marcarAsistencia("ENTRADA")
 );
-
 document.getElementById("salida").addEventListener(
   "click",
   () => marcarAsistencia("SALIDA")
 );
 
-/************************************************************
- INICIAR
-************************************************************/
-
+/* INICIAR SISTEMA */
 async function iniciarSistema() {
   bloquearBotones(true);
 
@@ -549,11 +528,8 @@ async function iniciarSistema() {
     await iniciarCamara();
 
     mostrarMensaje(
-      "Sistema listo. Empleados: " +
-      empleados.length +
-      ". Cámara activa."
+      "Sistema listo. Empleados: " + empleados.length + ". Cámara activa."
     );
-
   } catch (error) {
     console.error(error);
     mostrarMensaje("No se pudo iniciar: " + error.message);
