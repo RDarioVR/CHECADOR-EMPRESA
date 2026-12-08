@@ -1,544 +1,84 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CHECADOR EMPRESA</title>
-  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
-
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 20px 12px;
-      background: #eef1f5;
-      color: #202733;
-      font-family: Arial, sans-serif;
-    }
-    .contenedor {
-      max-width: 480px;
-      margin: auto;
-      padding: 24px;
-      background: white;
-      border-radius: 18px;
-      box-shadow: 0 5px 22px rgba(0,0,0,.10);
-    }
-    h1 { margin: 0 0 5px; text-align: center; font-size: 27px; }
-    .subtitulo { margin: 0 0 20px; text-align: center; color: #647080; }
-    label { display: block; margin: 15px 0 7px; font-weight: bold; }
-    select, button {
-      width: 100%;
-      min-height: 48px;
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 16px;
-    }
-    select { border: 1px solid #cbd2dc; background: white; }
-    video {
-      display: block;
-      width: 100%;
-      margin-top: 16px;
-      border-radius: 14px;
-      background: #111;
-      transform: scaleX(-1);
-    }
-    button {
-      margin-top: 12px;
-      border: 0;
-      color: white;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button:disabled { opacity: .55; cursor: wait; }
-    .admin { background: #455468; }
-    .entrada { background: #168447; }
-    .salida { background: #c43b3b; }
-    .recargar { background: #315c91; }
-    .estado {
-      margin-top: 15px;
-      padding: 12px;
-      border-radius: 10px;
-      background: #f0f3f7;
-      color: #344054;
-      text-align: center;
-      line-height: 1.4;
-      min-height: 45px;
-      overflow-wrap: anywhere;
-    }
-    .nota {
-      margin-top: 15px;
-      color: #687386;
-      font-size: 12px;
-      line-height: 1.5;
-    }
-    .separador {
-      height: 1px;
-      margin: 20px 0;
-      background: #e3e7ed;
-    }
-  </style>
-</head>
-
-<body>
-  <main class="contenedor">
-    <h1>CHECADOR</h1>
-    <p class="subtitulo">Punto Ferretero FIDDA · Empresa</p>
-
-    <label for="sucursal">Sucursal</label>
-    <select id="sucursal">
-      <option value="PAROTA 1">PAROTA 1</option>
-      <option value="PAROTA 3">PAROTA 3</option>
-    </select>
-
-    <label for="empleado">Empleado</label>
-    <select id="empleado">
-      <option value="">Cargando empleados...</option>
-    </select>
-
-    <video id="video" autoplay muted playsinline></video>
-
-    <div id="estado" class="estado">Conectando con el servidor...</div>
-
-    <button id="recargar" class="recargar" type="button">
-      ACTUALIZAR LISTA DE EMPLEADOS
-    </button>
-
-    <div class="separador"></div>
-
-    <button id="registrar" class="admin" type="button">
-      REGISTRAR / ACTUALIZAR MI ROSTRO
-    </button>
-
-    <button id="entrada" class="entrada" type="button">
-      MARCAR ENTRADA
-    </button>
-
-    <button id="salida" class="salida" type="button">
-      MARCAR SALIDA
-    </button>
-
-    <p class="nota">
-      El rostro se procesa para generar un descriptor facial que se
-      almacena en el sistema central. Para registrar o actualizar un
-      rostro se requiere autorización administrativa. Antes de usar
-      el checador, el empleado debe conocer y aceptar el aviso de
-      privacidad correspondiente.
-    </p>
-  </main>
-
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checador Empresa</title>
+<script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<style>
+:root{font-family:Arial,sans-serif;color:#17212b;background:#f3f5f7}*{box-sizing:border-box}body{margin:0}.wrap{max-width:900px;margin:auto;padding:18px}.top{background:#17324d;color:white;padding:20px;border-radius:14px}.top h1{margin:0 0 5px}.muted{color:#64748b;font-size:13px}.top .muted{color:#d5e2ee}.panel{background:white;padding:18px;border-radius:14px;margin-top:15px;box-shadow:0 2px 10px #14233312}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.tabs button,.btn{border:0;border-radius:9px;padding:11px 14px;background:#1d5b87;color:white;font-weight:600;cursor:pointer}.tabs button.active{background:#102c45}.btn.secondary{background:#e7edf2;color:#19344b}.btn.danger{background:#a83232}.field{display:grid;gap:6px;margin:10px 0}label{font-size:13px;font-weight:bold}input,select{padding:11px;border:1px solid #cbd5df;border-radius:8px;width:100%;font:inherit}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}video{width:100%;max-height:420px;background:#111;border-radius:12px;transform:scaleX(-1)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.status{padding:11px;border-radius:8px;background:#eef3f7;margin-top:12px;white-space:pre-wrap}.hidden{display:none!important}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:8px;border-bottom:1px solid #e4e9ee;text-align:left}h2{margin-top:0;font-size:20px}.note{background:#fff8e6;border-left:4px solid #d89b20;padding:10px;border-radius:5px;font-size:13px}
+</style></head>
+<body><main class="wrap">
+<header class="top"><h1>CHECADOR EMPRESA</h1><div class="muted">Registro centralizado de entradas y salidas</div><div class="muted" id="apiState">Conectando...</div></header>
+<nav class="tabs">
+<button class="active" data-tab="marcar">Marcar asistencia</button>
+<button data-tab="rostro">Registrar rostro</button>
+<button data-tab="admin">Administración</button>
+</nav>
+<section id="marcar" class="panel">
+<h2>Entrada o salida</h2><div class="muted">Colócate frente a la cámara. El sistema identifica tu rostro.</div>
+<video id="video" autoplay muted playsinline></video>
+<div class="actions"><button class="btn" id="entryBtn">Registrar entrada</button><button class="btn secondary" id="exitBtn">Registrar salida</button></div>
+<div id="markStatus" class="status">Preparando cámara y reconocimiento facial...</div>
+</section>
+<section id="rostro" class="panel hidden">
+<h2>Alta de rostro</h2><div class="note">Requiere la clave administrativa. Registra el rostro con buena iluminación y mirando a la cámara.</div>
+<div class="field"><label>Empleado</label><select id="faceEmployee"></select></div><div class="field"><label>Clave administrativa</label><input id="faceKey" type="password" autocomplete="current-password"></div>
+<button class="btn" id="saveFace">Registrar / actualizar rostro</button><div id="faceStatus" class="status">La cámara se comparte con la pantalla de marcación.</div>
+</section>
+<section id="admin" class="panel hidden">
+<h2>Administración de empleados y horarios</h2><div class="note">Solo el administrador puede dar de alta, baja o cambiar horarios. Los cambios de turno se guardan con fecha de inicio y conservan el historial anterior.</div>
+<div class="grid">
+<div class="field"><label>Clave administrativa</label><input id="adminKey" type="password" autocomplete="current-password"></div>
+<div class="field"><label>Nuevo empleado</label><input id="newName" placeholder="Nombre completo"></div>
+</div><div class="actions"><button class="btn" id="addEmployee">Dar de alta empleado</button></div>
+<hr>
+<h2>Asignar o cambiar horario</h2>
+<div class="grid">
+<div class="field"><label>Empleado</label><select id="scheduleEmployee"></select></div>
+<div class="field"><label>Días</label><select id="scheduleDays"><option value="LUNES-VIERNES">Lunes a viernes</option><option value="SABADO">Sábado</option></select></div>
+<div class="field"><label>Entrada</label><input id="scheduleIn" type="time"></div>
+<div class="field"><label>Salida</label><input id="scheduleOut" type="time"></div>
+<div class="field"><label>Fecha en que inicia</label><input id="scheduleDate" type="date"></div>
+</div><div class="actions"><button class="btn" id="saveSchedule">Guardar horario autorizado</button></div>
+<div class="muted">Tolerancia fija: 15 minutos. Sábado acordado: 08:00 a 14:00.</div>
+<hr><h2>Empleados activos</h2><div id="employeesTable"></div><div id="adminStatus" class="status">Carga los empleados para comenzar.</div>
+</section>
+</main>
 <script>
-"use strict";
-
-/* DIRECCIÓN DEL SERVIDOR */
-const URL_APPS_SCRIPT =
-  "https://script.google.com/macros/s/AKfycbynu6cZIEWvMMxbUe7ICLw8LJmLwfsAYj-u5rdHMP0Fyf_r5yZPPZWKgfM6P3zwkAF5/exec";
-
-const URL_MODELOS =
-  "https://justadudewhohacks.github.io/face-api.js/models";
-
-const video = document.getElementById("video");
-const estado = document.getElementById("estado");
-const empleadoSelect = document.getElementById("empleado");
-const sucursalSelect = document.getElementById("sucursal");
-
-const botones = [
-  document.getElementById("recargar"),
-  document.getElementById("registrar"),
-  document.getElementById("entrada"),
-  document.getElementById("salida")
-];
-
-let empleados = [];
-let modelosListos = false;
-let camaraLista = false;
-let procesando = false;
-
-function mostrarMensaje(texto) {
-  estado.textContent = texto;
-}
-
-function bloquearBotones(bloquear) {
-  botones.forEach(boton => boton.disabled = bloquear);
-}
-
-/* CONSULTAR EMPLEADOS */
-function consultarEmpleados() {
-  return new Promise((resolve, reject) => {
-    const callback = "respuestaEmpleados_" + Date.now() + "_" +
-      Math.floor(Math.random() * 100000);
-    const script = document.createElement("script");
-
-    const temporizador = setTimeout(() => {
-      limpiar();
-      reject(new Error("Tiempo agotado al consultar empleados."));
-    }, 15000);
-
-    function limpiar() {
-      clearTimeout(temporizador);
-      delete window[callback];
-      if (script.parentNode) script.parentNode.removeChild(script);
+const API="https://script.google.com/macros/s/AKfycbynu6cZIEWvMMxbUe7ICLw8LJmLwfsAYj-u5rdHMP0Fyf_r5yZPPZWKgfM6P3zwkAF5/exec";
+const MODEL_URL="https://justadudewhohacks.github.io/face-api.js/models";
+let stream=null,modelsReady=false,employees=[];
+const $=id=>document.getElementById(id);
+function status(id,msg){$(id).textContent=msg;}
+function token(){return "op_"+Date.now()+"_"+Math.random().toString(36).slice(2,12);}
+async function apiPost(data){
+  const t=token(), frame=document.createElement("iframe"), form=document.createElement("form");
+  frame.name="post_"+t; frame.style.display="none"; document.body.appendChild(frame);
+  form.method="POST"; form.action=API; form.target=frame.name; form.style.display="none";
+  const payload={...data,token:t};
+  Object.keys(payload).forEach(k=>{const input=document.createElement("input");input.type="hidden";input.name=k;input.value=String(payload[k]??"");form.appendChild(input);});
+  document.body.appendChild(form);form.submit();form.remove();
+  try{
+    for(let i=0;i<24;i++){
+      await new Promise(resolve=>setTimeout(resolve,1000));
+      const r=await apiGet("resultado&token="+encodeURIComponent(t));
+      if(r.estado==="OK")return r.resultado;
+      if(r.estado==="ERROR")throw new Error(r.mensaje||"Error al confirmar la operación.");
     }
-
-    window[callback] = function(respuesta) {
-      limpiar();
-      if (!respuesta || respuesta.estado !== "OK") {
-        reject(new Error(
-          respuesta && respuesta.mensaje
-            ? respuesta.mensaje
-            : "No se pudo consultar la lista."
-        ));
-        return;
-      }
-      resolve(respuesta.empleados || []);
-    };
-
-    script.onerror = function() {
-      limpiar();
-      reject(new Error("No fue posible conectar con Apps Script."));
-    };
-
-    script.src = URL_APPS_SCRIPT +
-      "?accion=empleados&callback=" + encodeURIComponent(callback);
-
-    document.head.appendChild(script);
-  });
+    throw new Error("El servidor no confirmó la operación. Revisa la hoja antes de repetirla.");
+  }finally{frame.remove();}
 }
-
-async function cargarEmpleados() {
-  try {
-    mostrarMensaje("Consultando empleados activos...");
-    const lista = await consultarEmpleados();
-    empleados = lista;
-
-    empleadoSelect.innerHTML = "";
-
-    const inicial = document.createElement("option");
-    inicial.value = "";
-    inicial.textContent = "Selecciona tu nombre";
-    empleadoSelect.appendChild(inicial);
-
-    empleados.forEach(persona => {
-      const opcion = document.createElement("option");
-      opcion.value = persona.id;
-      opcion.textContent = persona.nombre;
-      empleadoSelect.appendChild(opcion);
-    });
-
-    mostrarMensaje(
-      empleados.length
-        ? "Lista actualizada: " + empleados.length + " empleado(s) activo(s)."
-        : "No hay empleados activos registrados."
-    );
-  } catch (error) {
-    console.error(error);
-    empleadoSelect.innerHTML = "";
-    const opcion = document.createElement("option");
-    opcion.value = "";
-    opcion.textContent = "No se pudo cargar la lista";
-    empleadoSelect.appendChild(opcion);
-    mostrarMensaje("Error al cargar empleados: " + error.message);
-    throw error;
-  }
-}
-
-/* CARGAR MODELOS FACIALES */
-async function cargarModelos() {
-  mostrarMensaje("Cargando modelos de reconocimiento facial...");
-  await Promise.all([
-    faceapi.nets.tinyFaceDetector.loadFromUri(URL_MODELOS),
-    faceapi.nets.faceLandmark68Net.loadFromUri(URL_MODELOS),
-    faceapi.nets.faceRecognitionNet.loadFromUri(URL_MODELOS)
-  ]);
-  modelosListos = true;
-}
-
-/* INICIAR CÁMARA */
-async function iniciarCamara() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    throw new Error("El navegador no permite acceder a la cámara. Usa HTTPS.");
-  }
-
-  const stream = await navigator.mediaDevices.getUserMedia({
-    video: {
-      facingMode: "user",
-      width: { ideal: 640 },
-      height: { ideal: 480 }
-    },
-    audio: false
-  });
-
-  video.srcObject = stream;
-
-  await new Promise(resolve => {
-    video.onloadedmetadata = resolve;
-  });
-
-  await video.play();
-  camaraLista = true;
-}
-
-/* DETECTAR ROSTRO */
-async function detectarRostro() {
-  if (!modelosListos || !camaraLista) {
-    throw new Error("La cámara o los modelos aún no están listos.");
-  }
-
-  const deteccion = await faceapi
-    .detectSingleFace(
-      video,
-      new faceapi.TinyFaceDetectorOptions({
-        inputSize: 320,
-        scoreThreshold: 0.5
-      })
-    )
-    .withFaceLandmarks()
-    .withFaceDescriptor();
-
-  if (!deteccion) {
-    throw new Error("No detecté un rostro. Mira directamente a la cámara.");
-  }
-
-  return Array.from(deteccion.descriptor);
-}
-
-/* PROMEDIAR CINCO CAPTURAS */
-function promedioDescriptores(lista) {
-  if (!lista.length) {
-    throw new Error("No se obtuvieron capturas faciales.");
-  }
-
-  const resultado = new Array(128).fill(0);
-
-  lista.forEach(descriptor => {
-    for (let i = 0; i < 128; i++) {
-      resultado[i] += descriptor[i] / lista.length;
-    }
-  });
-
-  return resultado;
-}
-
-async function capturarPromedio() {
-  const lista = [];
-
-  for (let i = 0; i < 5; i++) {
-    mostrarMensaje("Capturando rostro " + (i + 1) + " de 5...");
-    await new Promise(resolve => setTimeout(resolve, 700));
-    lista.push(await detectarRostro());
-  }
-
-  return promedioDescriptores(lista);
-}
-
-/*
- ENVÍO Y CONFIRMACIÓN
- El servidor debe tener habilitada la acción GET "resultado"
- y guardar el resultado del POST usando el mismo token.
-*/
-function crearTokenOperacion() {
-  return "op_" + Date.now() + "_" +
-    Math.random().toString(36).slice(2, 12);
-}
-
-function consultarResultado(token) {
-  return new Promise((resolve, reject) => {
-    const callback = "respuestaOperacion_" + Date.now() + "_" +
-      Math.floor(Math.random() * 100000);
-    const script = document.createElement("script");
-
-    const temporizador = setTimeout(() => {
-      limpiar();
-      reject(new Error("No se pudo consultar la confirmación."));
-    }, 10000);
-
-    function limpiar() {
-      clearTimeout(temporizador);
-      delete window[callback];
-      if (script.parentNode) script.parentNode.removeChild(script);
-    }
-
-    window[callback] = function(respuesta) {
-      limpiar();
-      resolve(respuesta);
-    };
-
-    script.onerror = function() {
-      limpiar();
-      reject(new Error("Falló la consulta de confirmación al servidor."));
-    };
-
-    script.src = URL_APPS_SCRIPT +
-      "?accion=resultado&token=" + encodeURIComponent(token) +
-      "&callback=" + encodeURIComponent(callback);
-
-    document.head.appendChild(script);
-  });
-}
-
-async function esperarConfirmacion(token) {
-  const limite = Date.now() + 15000;
-
-  while (Date.now() < limite) {
-    const respuesta = await consultarResultado(token);
-
-    if (respuesta && respuesta.estado === "OK") {
-      const detalle = respuesta.resultado || respuesta;
-      if (detalle.estado === "ERROR") {
-        throw new Error(detalle.mensaje || "El servidor rechazó la operación.");
-      }
-      return detalle;
-    }
-
-    if (respuesta && respuesta.estado === "ERROR") {
-      throw new Error(respuesta.mensaje || "El servidor reportó un error.");
-    }
-
-    await new Promise(resolve => setTimeout(resolve, 1200));
-  }
-
-  throw new Error(
-    "No llegó confirmación. No repitas la operación todavía; revisa primero la hoja correspondiente."
-  );
-}
-
-async function enviarAlServidor(datos) {
-  const token = crearTokenOperacion();
-  const cuerpo = new URLSearchParams();
-
-  Object.entries(datos).forEach(([clave, valor]) => {
-    cuerpo.append(
-      clave,
-      typeof valor === "string" ? valor : JSON.stringify(valor)
-    );
-  });
-
-  cuerpo.append("token", token);
-
-  await fetch(URL_APPS_SCRIPT, {
-    method: "POST",
-    mode: "no-cors",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded"
-    },
-    body: cuerpo.toString()
-  });
-
-  return await esperarConfirmacion(token);
-}
-
-/* REGISTRAR ROSTRO */
-async function registrarRostro() {
-  const id = empleadoSelect.value;
-
-  if (!id) {
-    mostrarMensaje("Primero selecciona tu nombre.");
-    return;
-  }
-
-  const claveAdmin = prompt(
-    "Introduce la clave administrativa para autorizar el registro facial:"
-  );
-
-  if (!claveAdmin) {
-    mostrarMensaje("Registro cancelado.");
-    return;
-  }
-
-  procesando = true;
-  bloquearBotones(true);
-
-  try {
-    const descriptor = await capturarPromedio();
-    mostrarMensaje("Enviando registro facial y esperando confirmación...");
-
-    const resultado = await enviarAlServidor({
-      accion: "GUARDAR_ROSTRO",
-      idEmpleado: id,
-      descriptor: descriptor,
-      claveAdmin: claveAdmin
-    });
-
-    mostrarMensaje(
-      "CONFIRMADO POR EL SERVIDOR: " +
-      (resultado.mensaje || "Registro facial guardado.")
-    );
-  } catch (error) {
-    console.error(error);
-    mostrarMensaje("No se pudo confirmar el registro: " + error.message);
-  } finally {
-    procesando = false;
-    bloquearBotones(false);
-  }
-}
-
-/* MARCAR ENTRADA O SALIDA */
-async function marcarAsistencia(movimiento) {
-  if (!empleadoSelect.value) {
-    mostrarMensaje("Selecciona tu nombre antes de marcar.");
-    return;
-  }
-
-  procesando = true;
-  bloquearBotones(true);
-
-  try {
-    const descriptor = await detectarRostro();
-    mostrarMensaje("Validando identidad y esperando confirmación...");
-
-    const resultado = await enviarAlServidor({
-      accion: "MARCAR",
-      descriptor: descriptor,
-      movimiento: movimiento,
-      sucursal: sucursalSelect.value
-    });
-
-    mostrarMensaje(
-      "MARCACIÓN CONFIRMADA: " +
-      (resultado.mensaje || movimiento + " registrada.")
-    );
-  } catch (error) {
-    console.error(error);
-    mostrarMensaje("No se pudo confirmar la marcación: " + error.message);
-  } finally {
-    procesando = false;
-    bloquearBotones(false);
-  }
-}
-
-/* EVENTOS */
-document.getElementById("recargar").addEventListener("click", cargarEmpleados);
-document.getElementById("registrar").addEventListener("click", registrarRostro);
-document.getElementById("entrada").addEventListener(
-  "click",
-  () => marcarAsistencia("ENTRADA")
-);
-document.getElementById("salida").addEventListener(
-  "click",
-  () => marcarAsistencia("SALIDA")
-);
-
-/* INICIAR SISTEMA */
-async function iniciarSistema() {
-  bloquearBotones(true);
-
-  try {
-    await cargarEmpleados();
-    await cargarModelos();
-    await iniciarCamara();
-
-    mostrarMensaje(
-      "Sistema listo. Empleados: " + empleados.length + ". Cámara activa."
-    );
-  } catch (error) {
-    console.error(error);
-    mostrarMensaje("No se pudo iniciar: " + error.message);
-  } finally {
-    bloquearBotones(false);
-  }
-}
-
-iniciarSistema();
-</script>
-</body>
-</html>
+function apiGet(action){return new Promise((resolve,reject)=>{const cb="cb_"+Math.random().toString(36).slice(2);const s=document.createElement("script");const timer=setTimeout(()=>{cleanup();reject(new Error("Tiempo de espera agotado."));},15000);function cleanup(){clearTimeout(timer);delete window[cb];s.remove();}window[cb]=v=>{cleanup();resolve(v);};s.onerror=()=>{cleanup();reject(new Error("No se pudo conectar con el checador."));};s.src=API+"?accion="+action+"&callback="+cb;document.body.appendChild(s);});}
+async function loadEmployees(){const r=await apiGet("empleados");if(r.estado!=="OK")throw new Error(r.mensaje||"No se pudieron cargar empleados.");employees=r.empleados||[];["faceEmployee","scheduleEmployee"].forEach(id=>{$(id).innerHTML=employees.map(e=>`<option value="${e.id}">${escapeHtml(e.nombre)}</option>`).join("");});$("employeesTable").innerHTML=employees.length?`<table><thead><tr><th>ID</th><th>Empleado</th></tr></thead><tbody>${employees.map(e=>`<tr><td>${escapeHtml(e.id)}</td><td>${escapeHtml(e.nombre)}</td></tr>`).join("")}</tbody></table>`:"No hay empleados activos.";}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function startCamera(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});$("video").srcObject=stream;}catch(e){status("markStatus","No se pudo abrir la cámara. Revisa los permisos del navegador.");}}
+async function loadModels(){try{await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)]);modelsReady=true;status("markStatus","Cámara lista. Colócate frente a ella.");}catch(e){status("markStatus","No se pudieron cargar los modelos faciales. Revisa tu conexión a Internet.");}}
+async function descriptor(){if(!modelsReady)throw new Error("El reconocimiento facial aún está cargando.");const v=$("video");if(!v.videoWidth)throw new Error("La cámara todavía no está lista.");const result=await faceapi.detectSingleFace(v,new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();if(!result)throw new Error("No se detectó un rostro. Mira de frente y mejora la iluminación.");return Array.from(result.descriptor);}
+async function mark(move){try{status("markStatus","Identificando rostro y registrando...");const d=await descriptor();const r=await apiPost({accion:"MARCAR",movimiento:move,descriptor:JSON.stringify(d)});if(r.estado!=="OK")throw new Error(r.mensaje||"No se pudo registrar.");status("markStatus",r.resultado.mensaje+"\n"+r.resultado.nombre+"\n"+r.resultado.fecha+" "+r.resultado.hora);}catch(e){status("markStatus",e.message);}}
+$("entryBtn").onclick=()=>mark("ENTRADA");$("exitBtn").onclick=()=>mark("SALIDA");
+$("saveFace").onclick=async()=>{try{const d=await descriptor();const r=await apiPost({accion:"GUARDAR_ROSTRO",idEmpleado:$("faceEmployee").value,descriptor:JSON.stringify(d),claveAdmin:$("faceKey").value});if(r.estado!=="OK")throw new Error(r.mensaje);status("faceStatus",r.resultado.mensaje+" "+(r.resultado.nombre||""));}catch(e){status("faceStatus",e.message);}};
+$("addEmployee").onclick=async()=>{try{const r=await apiPost({accion:"ALTA_EMPLEADO",nombre:$("newName").value,claveAdmin:$("adminKey").value});if(r.estado!=="OK")throw new Error(r.mensaje);status("adminStatus",r.resultado.mensaje);$("newName").value="";await loadEmployees();}catch(e){status("adminStatus",e.message);}};
+$("saveSchedule").onclick=async()=>{try{const r=await apiPost({accion:"CAMBIAR_HORARIO",nombre:employees.find(e=>e.id===$("scheduleEmployee").value)?.nombre,entrada:$("scheduleIn").value,salida:$("scheduleOut").value,dias:$("scheduleDays").value,fechaInicio:$("scheduleDate").value,claveAdmin:$("adminKey").value});if(r.estado!=="OK")throw new Error(r.mensaje);status("adminStatus",r.resultado.mensaje+" "+r.resultado.empleado+" ("+r.resultado.dias+")");}catch(e){status("adminStatus",e.message);}};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["marcar","rostro","admin"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab));});
+(async()=>{try{const s=await apiGet("estado");$("apiState").textContent=s.estado+" · "+s.empresa+" · v"+s.version;await loadEmployees();}catch(e){$("apiState").textContent="No se pudo conectar: "+e.message;}await startCamera();await loadModels();})();
+</script></body></html>
